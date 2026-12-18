@@ -11,10 +11,6 @@
    :entry "main.janet"
    :languages ["typescript"]
    :extensions {"typescript" ["ts" "tsx" "mts" "cts"]}
-   :lsp {"typescript" {:markers ["tsconfig.json" "jsconfig.json" "package.json"]
-                       :single-file true
-                       :server-key "tsserver"
-                       :args ["--stdio"]}}
    :toolchains [{:id "typescript.pnpm"
                  :language "typescript"
                  :detect ["pnpm-lock.yaml"]

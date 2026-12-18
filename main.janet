@@ -13,30 +13,13 @@
 
 (language/setup-plugin
   {:id "typescript"
-   :formatter {:command "npx" :args @["prettier" "--stdin-filepath" "dummy.ts"]}
    :task-parser {:id "js-ts-toolchain"
-                 :matcher @["npm" "npx" "pnpm" "tsc" "vitest" "jest" "eslint"]}
+                 :matcher @["npm" "npx" "pnpm" "tsc" "vitest" "jest"]}
    :doctor {:label "TypeScript"
-            :tools ["node" "npm" "pnpm" "tsc" "typescript-language-server" "prettier" "eslint"]}
+            :tools ["node" "npm" "pnpm" "tsc"]}
    :counterpart {:fn ts-counterpart-path
                  :err "Current buffer is not a .ts/.tsx file"}
    :test-at-cursor {:err "No test()/it() call found at or above cursor"}})
-
-# Attach Tailwind CSS language server alongside tsserver in Tailwind projects.
-# Uses O(1) WorkspaceModel facets when available to avoid per-open disk scans.
-(event/on "buffer-created"
-  (fn [data]
-    (when-let [buf (get data :buffer)]
-      (def path (or (buffer/path buf) ""))
-      (when (and (not= (project/root-kind path) :excluded)
-                 (or (string/has-suffix? ".tsx" path) (string/has-suffix? ".ts" path)))
-        (def mod (project/module-for-path path))
-        (def has-tw
-          (if mod
-            (has-value? (get mod :facets @[]) "tailwindcss")
-            (some |(= (get $ :id) "tailwindcss") (project/detect-frameworks))))
-        (when has-tw
-          (lsp/attach-buffer buf "tailwindcss"))))))
 
 # ── Test detection (Vitest / Jest / Node test) & run-gutter ──────────────────
 
@@ -70,3 +53,5 @@
     (task/run "tsc --noEmit" "npx" @["tsc" "--noEmit"])))
 
 (keymap/set "space c c" "typescript-typecheck" :typescript-mode)
+
+(dofile (string (dyn :magma/plugin-dir) "/intel.janet"))
